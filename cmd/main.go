@@ -2,13 +2,13 @@ package main
 
 import (
 	"context"
+	"linkstorage/config"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"time"
 
-	"linkstorage/internal/config"
 	"linkstorage/internal/handler"
 	"linkstorage/internal/middleware"
 	"linkstorage/internal/repository"

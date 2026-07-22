@@ -3,7 +3,7 @@ package repository
 import (
 	"database/sql"
 	"fmt"
-	"linkstorage/internal/config"
+	"linkstorage/config"
 	"time"
 
 	_ "github.com/lib/pq"

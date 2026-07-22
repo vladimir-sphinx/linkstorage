@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"linkstorage/internal/config"
+	"linkstorage/config"
 	"time"
 
 	"github.com/redis/go-redis/v9"
