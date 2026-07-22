@@ -47,9 +47,11 @@ func (s *LinkService) CreateShortLink(originalURL string) (string, error) {
 	}
 
 	// Cache the link
-	if err := s.cache.Set(shortCode, link, 0); err != nil {
-		// Log error but don't fail the request
-		fmt.Printf("Failed to cache link: %v\n", err)
+	if s.cache != nil {
+		if err := s.cache.Set(shortCode, link, 0); err != nil {
+			// Log error but don't fail the request
+			log.Printf("Failed to cache link: %v", err)
+		}
 	}
 
 	return shortCode, nil
@@ -66,10 +68,12 @@ func (s *LinkService) getLinkInternal(shortCode string) (*models.Link, error) {
 	log.Printf("[DEBUG] Getting link for short_code: %s", shortCode)
 	// Try to get from cache first
 	var link models.Link
-	if err := s.cache.Get(shortCode, &link); err == nil && link.ShortCode != "" {
-		// Found in cache
-		log.Printf("[DEBUG] Link found in cache: %s", shortCode)
-		return &link, nil
+	if s.cache != nil {
+		if err := s.cache.Get(shortCode, &link); err == nil && link.ShortCode != "" {
+			// Found in cache
+			log.Printf("[DEBUG] Link found in cache: %s", shortCode)
+			return &link, nil
+		}
 	}
 
 	// Not in cache, get from database
@@ -82,12 +86,12 @@ func (s *LinkService) getLinkInternal(shortCode string) (*models.Link, error) {
 	}
 
 	log.Printf("[DEBUG] Link found in database: %s", shortCode)
-	// Update cache in background
-	go func() {
+	// Update cache
+	if s.cache != nil {
 		if err := s.cache.Set(shortCode, linkFromDB, 0); err != nil {
-			fmt.Printf("Failed to update cache: %v\n", err)
+			log.Printf("Failed to update cache: %v", err)
 		}
-	}()
+	}
 
 	return linkFromDB, nil
 }
@@ -96,7 +100,6 @@ func (s *LinkService) GetLinkAndIncrementVisits(shortCode string) (*models.Link,
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	//link, err := s.repo.FindByShortCode(shortCode)
 	link, err := s.getLinkInternal(shortCode)
 	if err != nil {
 		return nil, fmt.Errorf("failed to find link: %w", err)
@@ -114,8 +117,10 @@ func (s *LinkService) GetLinkAndIncrementVisits(shortCode string) (*models.Link,
 	link.Visits++
 
 	// Update cache
-	if err := s.cache.Set(shortCode, link, 0); err != nil {
-		fmt.Printf("Failed to update cache: %v\n", err)
+	if s.cache != nil {
+		if err := s.cache.Set(shortCode, link, 0); err != nil {
+			log.Printf("Failed to update cache: %v", err)
+		}
 	}
 
 	return link, nil
@@ -148,8 +153,10 @@ func (s *LinkService) DeleteLink(shortCode string) error {
 	}
 
 	// Delete from cache
-	if err := s.cache.Delete(shortCode); err != nil {
-		fmt.Printf("Failed to delete from cache: %v\n", err)
+	if s.cache != nil {
+		if err := s.cache.Delete(shortCode); err != nil {
+			log.Printf("Failed to delete from cache: %v", err)
+		}
 	}
 
 	return nil

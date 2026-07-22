@@ -20,17 +20,6 @@ FROM alpine:latest
 
 WORKDIR /app
 
-ENV DB_HOST=postgres
-ENV DB_PORT=5432
-ENV DB_USER=postgres
-ENV DB_PASSWORD=postgres
-ENV DB_NAME=postgres
-ENV REDIS_HOST=redis
-ENV REDIS_PORT=6379
-ENV REDIS_PASSWORD=
-ENV REDIS_DB=0
-ENV REDIS_TTL=1m
-
 COPY --from=builder /cmd/linkstorage .
 
 EXPOSE 8080

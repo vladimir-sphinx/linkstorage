@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"syscall"
 	"time"
 
 	"linkstorage/internal/handler"
@@ -60,18 +61,27 @@ func main() {
 		IdleTimeout:  30 * time.Second,
 	}
 
+	// Channel for server errors
+	serverErrors := make(chan error, 1)
+
 	// Start server in a goroutine
 	go func() {
 		log.Printf("Server starting on port %s", cfg.App.AppPort)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("Failed to start server: %v", err)
+			serverErrors <- err
 		}
 	}()
 
-	// Ждём сигнала прибивания
+	// Ждём сигнала прибивания или ошибки сервера
 	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, os.Interrupt)
-	<-quit
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+
+	select {
+	case <-quit:
+		log.Println("Received shutdown signal")
+	case err := <-serverErrors:
+		log.Printf("Server error: %v", err)
+	}
 
 	log.Println("Shutting down server...")
 

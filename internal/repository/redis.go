@@ -19,6 +19,7 @@ type RedisRepository struct {
 func NewRedisRepository(cfg config.Redis) (*RedisRepository, error) {
 	client := redis.NewClient(&redis.Options{
 		Addr:     fmt.Sprintf("%s:%s", cfg.Host, cfg.Port),
+		Username: cfg.User,
 		Password: cfg.Password,
 		DB:       cfg.DB,
 	})

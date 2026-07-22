@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"strconv"
 	"time"
 
@@ -44,8 +45,14 @@ func (h *LinkHandler) CreateLink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// validate url
 	if req.URL == "" {
 		http.Error(w, "URL is required", http.StatusBadRequest)
+		return
+	}
+
+	if _, err := url.ParseRequestURI(req.URL); err != nil {
+		http.Error(w, "Invalid URL format", http.StatusBadRequest)
 		return
 	}
 
@@ -86,15 +93,13 @@ func (h *LinkHandler) GetLink(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *LinkHandler) GetLinks(w http.ResponseWriter, r *http.Request) {
-	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
-	offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
-
+	limit, err := strconv.Atoi(r.URL.Query().Get("limit"))
 	// по умолчанию 20
-	if limit <= 0 || limit > 100 {
+	if err != nil || limit <= 0 || limit > 100 {
 		limit = 20
 	}
-
-	if offset < 0 {
+	offset, err := strconv.Atoi(r.URL.Query().Get("offset"))
+	if err != nil || offset < 0 {
 		offset = 0
 	}
 

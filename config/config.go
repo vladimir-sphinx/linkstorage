@@ -63,6 +63,7 @@ func Load() *Config {
 		Redis: Redis{
 			Host:     getEnv("REDIS_HOST", "localhost"),
 			Port:     getEnv("REDIS_PORT", "6379"),
+			User:     getEnv("REDIS_USER", ""),
 			Password: getEnv("REDIS_PASSWORD", ""),
 			DB:       getEnvAsInt("REDIS_DB", 0),
 			TTL:      getEnvAsDuration("REDIS_TTL", 1*time.Minute),
