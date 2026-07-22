@@ -1,0 +1,5 @@
+### Получение списка
+GET http://localhost:8000/links
+
+### Получение пачки
+GET http://localhost:8000/links?limit=2&offset=0

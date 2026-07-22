@@ -1,0 +1,6 @@
+POST http://localhost:8000/links
+Content-Type: application/json
+
+{
+  "url": "https://example.com/some/very/long/url"
+}
