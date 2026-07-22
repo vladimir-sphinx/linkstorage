@@ -50,11 +50,11 @@ func main() {
 	mux.HandleFunc("GET /links/{short_code}/stats", linkHandler.GetStats)
 
 	// Add middleware
-	handler := middleware.CorsMiddleware(middleware.LoggingMiddleware(mux))
+	handlerWrapper := middleware.CorsMiddleware(middleware.LoggingMiddleware(mux))
 
 	server := &http.Server{
 		Addr:         ":" + cfg.App.AppPort,
-		Handler:      handler,
+		Handler:      handlerWrapper,
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  30 * time.Second,

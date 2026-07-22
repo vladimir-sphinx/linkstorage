@@ -4,9 +4,11 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"fmt"
-	"linkstorage/internal/models"
+	"log"
 	"sync"
 	"time"
+
+	"linkstorage/internal/models"
 )
 
 type LinkService struct {
@@ -25,6 +27,7 @@ func NewLinkService(repo LinkRepository, cache CacheRepository) *LinkService {
 func (s *LinkService) CreateShortLink(originalURL string) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	log.Printf("[DEBUG] Creating short link for URL: %s", originalURL)
 
 	// Generate short code
 	shortCode, err := s.generateShortCode()
@@ -55,11 +58,17 @@ func (s *LinkService) CreateShortLink(originalURL string) (string, error) {
 func (s *LinkService) GetLink(shortCode string) (*models.Link, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
+	return s.getLinkInternal(shortCode)
+}
 
+func (s *LinkService) getLinkInternal(shortCode string) (*models.Link, error) {
+
+	log.Printf("[DEBUG] Getting link for short_code: %s", shortCode)
 	// Try to get from cache first
 	var link models.Link
 	if err := s.cache.Get(shortCode, &link); err == nil && link.ShortCode != "" {
 		// Found in cache
+		log.Printf("[DEBUG] Link found in cache: %s", shortCode)
 		return &link, nil
 	}
 
@@ -72,6 +81,7 @@ func (s *LinkService) GetLink(shortCode string) (*models.Link, error) {
 		return nil, nil
 	}
 
+	log.Printf("[DEBUG] Link found in database: %s", shortCode)
 	// Update cache in background
 	go func() {
 		if err := s.cache.Set(shortCode, linkFromDB, 0); err != nil {
@@ -86,7 +96,8 @@ func (s *LinkService) GetLinkAndIncrementVisits(shortCode string) (*models.Link,
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	link, err := s.repo.FindByShortCode(shortCode)
+	//link, err := s.repo.FindByShortCode(shortCode)
+	link, err := s.getLinkInternal(shortCode)
 	if err != nil {
 		return nil, fmt.Errorf("failed to find link: %w", err)
 	}
